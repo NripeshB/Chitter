@@ -1,0 +1,49 @@
+@base = http://localhost:8001
+
+### Sign up
+# @name alice
+POST {{base}}/users
+Content-Type: application/json
+
+{ "handle": "alice" }
+
+### The same handle again
+# @name taken
+POST {{base}}/users
+Content-Type: application/json
+
+{ "handle": "alice" }
+
+### A second user
+# @name jacob
+POST {{base}}/users
+Content-Type: application/json
+
+{ "handle": "jacob" }
+
+### Alice posts
+# @name first
+POST {{base}}/posts
+Authorization: Bearer e8xVnB1CHrALQlb1KmuDJd1_P1pO5sCE7MZO14P_6Rg
+Content-Type: application/json
+
+{ "body": "hello, murmur" }
+
+### And she posts again
+# @name second
+POST {{base}}/posts
+Authorization: Bearer e8xVnB1CHrALQlb1KmuDJd1_P1pO5sCE7MZO14P_6Rg
+Content-Type: application/json
+
+{ "body": "one sitting, one social network" }
+
+### A post without a token
+# @name anonymous
+POST {{base}}/posts
+Content-Type: application/json
+
+{ "body": "who am I?" }
+
+### Alice's posts, newest first
+# @name list
+GET {{base}}/users/jacob/posts
