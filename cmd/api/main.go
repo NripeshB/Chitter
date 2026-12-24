@@ -12,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/NripeshB/Chitter/internal/feed"
 	"github.com/NripeshB/Chitter/internal/platform/postgres"
 	"github.com/NripeshB/Chitter/internal/posts"
 	"github.com/NripeshB/Chitter/internal/users"
@@ -33,7 +34,7 @@ func run() error {
 	if url == "" {
 		return errors.New("DATABASE_URL is not set")
 	}
-	addr := cmp.Or(os.Getenv("ADDR"), ":8001")
+	addr := cmp.Or(os.Getenv("ADDR"), ":8080")
 
 	pool, err := postgres.Connect(ctx, url)
 	if err != nil {
@@ -47,9 +48,13 @@ func run() error {
 	mux := http.NewServeMux()
 	u := users.New(pool)
 	mux.HandleFunc("POST /users", u.Create)
+	mux.HandleFunc("POST /users/{handle}/follow", u.Auth(u.Follow))
+	mux.HandleFunc("DELETE /users/{handle}/follow", u.Auth(u.Unfollow))
 	p := posts.New(pool)
 	mux.HandleFunc("POST /posts", u.Auth(p.Create))
 	mux.HandleFunc("GET /users/{handle}/posts", p.List)
+	f := feed.New(pool)
+	mux.HandleFunc("GET /feed", u.Auth(f.List))
 
 	srv := &http.Server{
 		Addr:              addr,
